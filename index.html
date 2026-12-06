@@ -1,1 +1,788 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141325">
+<title>GiraTema — Desafio de estudo</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #141325;
+  --panel: #1e1d32;
+  --field: #17162a;
+  --ink: #fff;
+  --muted: #fff;
+  --line: #3c3b58;
+  --accent: #9a97ff;
+  --radius: 17px;
+}
+*, *::before, *::after { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, sans-serif }
+button, input, select, textarea { font: inherit }
+button { cursor: pointer }
+button:disabled { cursor: default; background: #26253b; border-color: var(--line) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+a { color: var(--ink) }
+.wrap { width: min(1020px, calc(100% - 36px)); margin-inline: auto }
+header { background: #3d39ce; border-bottom: 1px solid #5855dc }
+.subject-nav { min-height: 44px; border-top: 1px solid #ffffff2b }
+.subject-nav > div { display: flex; flex-wrap: wrap; gap: 5px clamp(14px, 3vw, 36px); align-items: center; padding-block: 8px }
+.subject-nav a { font-size: 14px; font-weight: 600; text-decoration: none }
+.subject-nav a:hover, .navlink:hover { text-decoration: underline }
+header :focus-visible { outline-color: white }
+nav { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.brand { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 700; text-decoration: none; color: var(--ink) }
+.brand b { display: grid; place-items: center; width: 35px; height: 35px; color: var(--ink) }
+.navlink { font-size: 14px; text-decoration: none }
+.hero { display: grid; place-items: center; text-align: center; padding: 56px 0 43px }
+.hero h1 { font-size: clamp(37px, 7vw, 77px); font-weight: 780; line-height: 1.06; letter-spacing: -.065em; margin: 0 }
+.hero p { color: var(--muted); margin: 17px auto 0; max-width: 48ch }
 
+
+
+
+
+.eyebrow { font-size: 13px; font-weight: 650; color: var(--ink); margin: 0 }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start }
+.card { min-width: 0; padding: clamp(18px, 3vw, 28px); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius) }
+.card h2 { margin: 0 0 16px; font-size: 23px; letter-spacing: -.035em; line-height: 1.2 }
+.row, .spin-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.button { border: 1px solid var(--line); padding: 9px 14px; min-height: 42px; border-radius: 8px; font-weight: 650; font-size: 14px; background: #2a2942; color: var(--ink); text-decoration: none }
+.button:not(:disabled):hover { background: #353450 }
+.primary { background: #4942d4; border-color: transparent; color: var(--ink) }
+.primary:not(:disabled):hover { background: #5850e3 }
+.muted { color: var(--muted) }
+.small { font-size: 13px }
+.field { display: grid; gap: 5px; font-size: 14px; font-weight: 650 }
+select, input, textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--field); color: var(--ink) }
+textarea { resize: vertical; min-height: 96px }
+textarea::placeholder, input::placeholder { color: var(--ink); opacity: 1 }
+.wheelbox { position: relative; width: min(100%, 224px); aspect-ratio: 1; margin: 21px auto 17px }
+.wheelbox::before { content: ""; position: absolute; z-index: 2; left: 50%; top: -5px; transform: translateX(-50%); border: 8px solid transparent; border-top: 14px solid var(--accent) }
+.wheel { width: 100%; height: 100%; border: 2px solid #737582; border-radius: 50%; transition: transform 1.3s cubic-bezier(.15,.7,.14,1); position: relative }
+.wheel span { position: absolute; font-size: 20px; color: var(--ink); line-height: 1 }
+.hub { position: absolute; inset: 42%; border-radius: 50%; background: #191f2a; border: 1px solid #85818a; pointer-events: none }
+.spin-controls #spin { flex: 1 }
+.topic { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px }
+.topic h3 { margin: 3px 0 7px; font-size: 21px; line-height: 1.2 }
+.topic p { margin: 0 0 5px }
+.clock { margin: 12px 0; background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 20px 16px 13px; text-align: center }
+.time { display: block; font-variant-numeric: tabular-nums; font-size: clamp(53px, 8vw, 76px); font-weight: 620; letter-spacing: -.07em; line-height: 1 }
+.clock p { margin: 6px 0 0; color: var(--muted); font-size: 14px }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 7px }
+.step { padding: 6px; text-align: center; font-size: 13px; color: var(--muted); border-bottom: 2px solid var(--line) }
+.step.active { color: var(--ink); border-color: var(--ink) }
+progress { width: 100%; height: 5px; accent-color: var(--ink); margin-top: 10px }
+.notes { margin-top: 20px }
+.catalog { margin: 16px 0 36px }
+.catalog summary { cursor: pointer; font-weight: 650; font-size: 18px }
+.catalog .row { margin-top: 13px }
+.catalog input, .catalog select { flex: 1; min-width: 155px }
+.list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; max-height: 380px; overflow: auto; padding: 4px; list-style: none }
+.list button { width: 100%; height: 100%; text-align: left }
+.list small { display: block; color: var(--muted) }
+dialog { margin: 0; border: 0; padding: 22px; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; overflow: auto; color: var(--ink); background: var(--bg); text-align: center }
+dialog[open] { display: grid; place-items: safe center; animation: reveal-in .24s ease-out }
+dialog::backdrop { background: var(--bg) }
+.reveal-content { width: min(950px, 100%) }
+.reveal-content h2 { font-size: clamp(38px, 8vw, 96px); line-height: 1.04; font-weight: 650; letter-spacing: -.06em; overflow-wrap: anywhere; margin: 10px 0; text-wrap: balance }
+.reveal-content h2:focus { outline: none }
+.reveal-content #reveal-category { margin: 0; color: var(--muted) }
+@keyframes reveal-in { from { opacity: 0; transform: translateY(7px) } to { opacity: 1; transform: translateY(0) } }
+@media (max-width: 710px) {
+  .hero { padding-block: 34px 26px }
+
+
+
+  .grid { grid-template-columns: 1fr }
+  .list { grid-template-columns: repeat(2, 1fr) }
+}
+@media (max-width: 440px) {
+
+  .list { grid-template-columns: 1fr }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel { transition: none }
+  dialog[open] { animation: none }
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="#"><b aria-hidden="true"><svg viewBox="0 0 32 32" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11c-3-3-7-4-11-3v11c4-1 8 0 11 3 3-3 7-4 11-3V8c-4-1-8 0-11 3zm0 0v11M3 24h26M7 24v4m18-4v4"/></svg></b>GiraTema</a><a class="navlink" href="#catalogo">Banco de temas ↓</a></nav>
+<nav class="subject-nav" aria-label="Áreas de humanas"><div class="wrap" id="subjects"></div></nav>
+</header>
+<main class="wrap">
+<section class="hero">
+<div><h1>20 para estudar.<br>1 para explicar.</h1><p>Gire a roleta, descubra um assunto e prepare uma explicação de um minuto.</p></div>
+</section>
+<div class="grid">
+<section class="card" id="roleta" aria-labelledby="draw-title">
+<h2 id="draw-title">Sorteie um tema</h2>
+<label class="field">Categoria<select id="category"><option value="">Todas as categorias</option></select></label>
+<div class="wheelbox" aria-hidden="true"><div class="wheel" id="wheel"></div><div class="hub"></div></div>
+<div class="spin-controls">
+<button class="button primary" id="spin" type="button">Girar a roleta</button>
+<button class="button" id="sound" type="button" aria-pressed="true">Som ligado</button>
+</div>
+<div class="topic" id="topic" aria-live="polite"><p class="muted">Seu tema aparece aqui depois do sorteio.</p></div>
+</section>
+<section class="card" id="desafio" aria-labelledby="clock-title">
+<h2 id="clock-title">Cronômetro do desafio</h2>
+<div class="steps"><span class="step active" id="study-step">Estudo · 20 min</span><span class="step" id="talk-step">Apresentação · 1 min</span></div>
+<div class="clock"><span class="time" id="time" role="timer">20:00</span><p id="status" role="status">Sorteie ou escolha um tema para começar.</p><progress id="progress" max="1200" value="0" aria-label="Tempo decorrido"></progress></div>
+<div class="row">
+<button class="button primary" id="start" type="button" disabled>Iniciar estudo</button>
+<button class="button" id="skip" type="button" disabled>Concluir estudo</button>
+<button class="button" id="reset" type="button" disabled>Reiniciar</button>
+</div>
+<div class="notes" id="notes-box"><label class="field">Minhas anotações<textarea id="notes" disabled placeholder="Definição, exemplo e conclusão…"></textarea></label><span class="muted small">As anotações ficam neste navegador quando o armazenamento local está disponível.</span></div>
+</section>
+</div>
+<details class="card catalog" id="catalogo"><summary id="catalog-title">Banco de temas</summary><div class="row"><input type="search" id="query" aria-label="Buscar tema" placeholder="Buscar tema…"><select id="filter" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select></div><p id="count" class="muted small" aria-live="polite"></p><ul id="list" class="list"></ul></details>
+</main>
+<dialog id="reveal" aria-labelledby="reveal-title" aria-describedby="reveal-category">
+  <div class="reveal-content">
+    <p class="eyebrow">Tema sorteado</p>
+    <h2 id="reveal-title" tabindex="-1"></h2>
+    <p id="reveal-category"></p>
+  </div>
+</dialog>
+<script id="data" type="application/json">[
+  {
+    "name": "Teorias",
+    "symbol": "✦",
+    "prompt": "Qual é a ideia central? Mostre como ela ajuda a interpretar um caso e cite uma crítica.",
+    "topics": [
+      "Teoria do contrato social em Rousseau",
+      "Teoria do contrato social em Hobbes",
+      "Teoria do contrato social em Locke",
+      "Teoria da justiça de Rawls",
+      "Teoria do reconhecimento de Axel Honneth",
+      "Teoria das capacidades de Amartya Sen",
+      "Teoria da ação comunicativa de Habermas",
+      "Teoria crítica da Escola de Frankfurt",
+      "Teoria pós-colonial de Edward Said",
+      "Teoria da dependência",
+      "Teoria dos sistemas-mundo",
+      "Teoria da estruturação de Giddens",
+      "Teoria do processo civilizador de Norbert Elias",
+      "Teoria da reprodução cultural",
+      "Teoria da mobilização de recursos",
+      "Teoria dos novos movimentos sociais",
+      "Teoria da identidade social",
+      "Teoria do contato intergrupal",
+      "Teoria do desvio e etiquetamento social",
+      "Teoria da dádiva de Marcel Mauss",
+      "Teoria das representações sociais",
+      "Teoria da recepção na literatura",
+      "Teoria do leitor implícito",
+      "Teoria da intertextualidade",
+      "Teoria do narrador de Gérard Genette",
+      "Teoria da morte do autor",
+      "Teoria da função-autor",
+      "Teoria do dialogismo de Bakhtin",
+      "Teoria da hegemonia cultural de Gramsci",
+      "Teoria da performatividade de gênero",
+      "Teoria do ponto de vista feminista",
+      "Interseccionalidade em Kimberlé Crenshaw",
+      "Teoria queer em Judith Butler",
+      "Teoria da colonialidade do poder",
+      "Teoria da dupla consciência de W. E. B. Du Bois",
+      "Teoria dos bens comuns de Elinor Ostrom",
+      "Teoria do agendamento na mídia",
+      "Teoria do enquadramento midiático",
+      "Teoria da espiral do silêncio",
+      "Teoria dos usos e gratificações",
+      "Teoria da mediação cultural de Martín-Barbero",
+      "Teoria da comunicação em dois estágios",
+      "Teoria da sociedade do espetáculo",
+      "Teoria da indústria cultural",
+      "Teoria da democracia deliberativa",
+      "Teoria da paz democrática e suas críticas",
+      "Teoria da justiça restaurativa",
+      "Teoria da pedagogia crítica de Paulo Freire",
+      "Teoria do realismo nas relações internacionais",
+      "Teoria do construtivismo nas relações internacionais",
+      "Teoria do pluralismo jurídico",
+      "Teoria institucional da arte",
+      "Teoria da aura em Walter Benjamin",
+      "Teoria da distinção de Pierre Bourdieu"
+    ]
+  },
+  {
+    "name": "História",
+    "symbol": "◈",
+    "prompt": "Onde e quando aconteceu? Conte uma causa e uma consequência.",
+    "topics": [
+      "Revolução Francesa",
+      "Revolução Haitiana",
+      "Revolução Industrial britânica",
+      "Independência do Brasil",
+      "Abolição da escravidão no Brasil",
+      "Proclamação da República brasileira",
+      "Inconfidência Mineira",
+      "Conjuração Baiana",
+      "Guerra de Canudos",
+      "Revolta da Vacina",
+      "Revolta da Chibata",
+      "Era Vargas",
+      "Construção de Brasília",
+      "Diretas Já",
+      "Constituição brasileira de 1988",
+      "Revolução Mexicana",
+      "Independência da Índia",
+      "Conferência de Bandung",
+      "Queda do Muro de Berlim",
+      "Dissolução da União Soviética",
+      "Criação da ONU",
+      "Declaração Universal dos Direitos Humanos",
+      "Renascimento italiano",
+      "Reforma Protestante",
+      "Império do Mali",
+      "Império Inca",
+      "Restauração Meiji",
+      "Revolução dos Cravos",
+      "Movimento dos direitos civis nos Estados Unidos",
+      "Sufrágio feminino no Brasil",
+      "Fim do apartheid na África do Sul",
+      "Golpe de 1964 no Brasil",
+      "Chegada da corte portuguesa ao Brasil",
+      "Revolução Pernambucana de 1817",
+      "Confederação do Equador",
+      "Cabanagem",
+      "Balaiada",
+      "Revolta dos Malês",
+      "Revolução Farroupilha",
+      "Guerra do Contestado",
+      "Quilombo dos Palmares",
+      "Ciclo da borracha na Amazônia",
+      "Formação do Império Otomano",
+      "Rotas comerciais do Saara medieval",
+      "Resistência indígena na Confederação dos Tamoios",
+      "Afonso I e o Reino do Congo",
+      "Independência de Angola",
+      "Revolução Cubana",
+      "Movimento estudantil de maio de 1968 na França",
+      "Fundação do sindicato Solidariedade na Polônia",
+      "Guerra Civil Espanhola",
+      "Congresso de Viena",
+      "Transição democrática na Espanha",
+      "Revolta da Praça da Paz Celestial de 1989"
+    ]
+  },
+  {
+    "name": "Sociologia",
+    "symbol": "◎",
+    "prompt": "Como esse tema aparece na vida em sociedade? Dê um exemplo e explique quem é afetado.",
+    "topics": [
+      "Fato social em Durkheim",
+      "Ação social em Max Weber",
+      "Interacionismo simbólico",
+      "Funcionalismo sociológico",
+      "Capital cultural em Bourdieu",
+      "Habitus em Bourdieu",
+      "Poder disciplinar em Foucault",
+      "Desigualdade de renda",
+      "Mobilidade social",
+      "Divisão social do trabalho",
+      "Trabalho de cuidado",
+      "Economia solidária",
+      "Representação política",
+      "Participação comunitária",
+      "Direito à cidade",
+      "Acessibilidade no espaço urbano",
+      "Preconceito linguístico",
+      "Justiça ambiental",
+      "Orçamento participativo",
+      "Memória coletiva",
+      "Cultura do cancelamento",
+      "A sociedade em rede de Manuel Castells",
+      "Migração e redes de apoio",
+      "Segregação socioespacial",
+      "Gentrificação",
+      "Racismo estrutural no Brasil",
+      "Branquitude e relações raciais",
+      "Desigualdade de gênero no trabalho",
+      "Trabalho mediado por aplicativos",
+      "Tempo livre e lazer na vida urbana",
+      "Consumo e identidade juvenil",
+      "Culturas juvenis na escola",
+      "Movimentos sociais no campo",
+      "Organização política indígena contemporânea",
+      "Associações de bairro",
+      "Participação política estudantil",
+      "Cidadania cultural",
+      "Família e mudanças sociais",
+      "Secularização e pluralismo religioso",
+      "Construção social da infância",
+      "Sociologia do envelhecimento",
+      "Cultura e inclusão de pessoas surdas",
+      "Desigualdade de acesso à educação",
+      "Cooperativismo e organização coletiva",
+      "Moradia popular e políticas públicas",
+      "Estigma social em Erving Goffman",
+      "Instituições totais em Erving Goffman",
+      "Apresentação de si nas redes sociais",
+      "Solidariedade mecânica e orgânica",
+      "Burocracia em Max Weber",
+      "Trabalho doméstico remunerado no Brasil",
+      "Estratificação social e classes",
+      "Sociabilidade nas praças públicas",
+      "Comunidades de fãs na internet"
+    ]
+  },
+  {
+    "name": "Filosofia",
+    "symbol": "◆",
+    "prompt": "Qual pergunta está em jogo? Apresente um argumento e uma possível objeção.",
+    "topics": [
+      "Ética das virtudes em Aristóteles",
+      "Imperativo categórico de Kant",
+      "Utilitarismo de John Stuart Mill",
+      "Existencialismo de Sartre",
+      "Materialismo histórico",
+      "Véu da ignorância",
+      "Alegoria da caverna",
+      "Maiêutica socrática",
+      "Estoicismo em Epicteto",
+      "Epicurismo e amizade",
+      "Ceticismo de Pirro",
+      "Silogismo aristotélico",
+      "Política em Aristóteles",
+      "A República de Platão",
+      "Empirismo de David Hume",
+      "Dúvida metódica de Descartes",
+      "Cogito cartesiano",
+      "O problema da indução em Hume",
+      "Liberdade em John Stuart Mill",
+      "Liberdade e responsabilidade em Simone de Beauvoir",
+      "O absurdo em Albert Camus",
+      "Genealogia da moral em Nietzsche",
+      "O eterno retorno em Nietzsche",
+      "O conceito de angústia em Kierkegaard",
+      "Fenomenologia de Husserl",
+      "Fenomenologia da percepção em Merleau-Ponty",
+      "Hermenêutica de Gadamer",
+      "Jogos de linguagem em Wittgenstein",
+      "Atos de fala em J. L. Austin",
+      "Identidade pessoal em John Locke",
+      "O navio de Teseu",
+      "Ética do cuidado",
+      "Princípio responsabilidade de Hans Jonas",
+      "Deontologia e dever moral",
+      "Objeção de consciência",
+      "O dilema do bonde",
+      "O problema da sorte moral",
+      "O problema do mal",
+      "Livre-arbítrio e determinismo",
+      "Concepção de liberdade em Hannah Arendt",
+      "O conceito de ideologia em Marx",
+      "Dialética do senhor e do escravo em Hegel",
+      "Filosofia ubuntu",
+      "Justiça e desobediência civil",
+      "Filosofia política de Maquiavel",
+      "Crítica da razão em Adorno e Horkheimer",
+      "A filosofia do bem viver",
+      "Não violência em Gandhi",
+      "O conceito de alteridade em Levinas",
+      "Senso comum e bom senso em Gramsci",
+      "Direitos animais em Peter Singer",
+      "Desigualdade em Rousseau",
+      "O gosto estético em Kant",
+      "O sublime em Edmund Burke"
+    ]
+  },
+  {
+    "name": "Biografia",
+    "symbol": "✷",
+    "prompt": "Quem foi essa pessoa? Destaque uma contribuição e explique por que ela importa.",
+    "topics": [
+      "Machado de Assis",
+      "Carolina Maria de Jesus",
+      "Conceição Evaristo",
+      "Lima Barreto",
+      "Clarice Lispector",
+      "Ailton Krenak",
+      "Davi Kopenawa",
+      "Nísia Floresta",
+      "Bertha Lutz",
+      "Zumbi dos Palmares",
+      "Dandara dos Palmares e as fontes históricas",
+      "Luiz Gama",
+      "André Rebouças",
+      "Milton Santos",
+      "Tarsila do Amaral",
+      "Frida Kahlo",
+      "Chiquinha Gonzaga",
+      "Elza Soares",
+      "Nelson Mandela",
+      "Malala Yousafzai",
+      "Wangari Maathai",
+      "Mansa Musa",
+      "Lélia Gonzalez",
+      "Sueli Carneiro",
+      "Beatriz Nascimento",
+      "Abdias Nascimento",
+      "Marielle Franco",
+      "Patativa do Assaré",
+      "Maria Firmina dos Reis",
+      "Cora Coralina",
+      "Cecília Meireles",
+      "Ariano Suassuna",
+      "João Guimarães Rosa",
+      "Graciliano Ramos",
+      "Nise da Silveira e a arte",
+      "Portinari",
+      "Heitor Villa-Lobos",
+      "Cartola",
+      "Pixinguinha",
+      "João do Vale",
+      "Djanira da Motta e Silva",
+      "Maria Auxiliadora da Silva",
+      "Augusto Boal",
+      "Glauber Rocha",
+      "Hannah Arendt",
+      "Angela Davis",
+      "bell hooks",
+      "Chimamanda Ngozi Adichie",
+      "Toni Morrison",
+      "James Baldwin",
+      "Martin Luther King Jr.",
+      "Rosa Parks",
+      "Frederick Douglass",
+      "Olympe de Gouges"
+    ]
+  },
+  {
+    "name": "Arte",
+    "symbol": "✿",
+    "prompt": "Qual é o contexto artístico? Cite uma obra, artista ou prática e descreva um traço marcante.",
+    "topics": [
+      "Semana de Arte Moderna de 1922",
+      "Samba de roda",
+      "Maracatu",
+      "Capoeira e expressão cultural",
+      "Literatura de cordel",
+      "Cinema Novo brasileiro",
+      "Tropicália",
+      "Modernismo brasileiro",
+      "Afrofuturismo",
+      "Realismo mágico",
+      "Grafite e espaço público",
+      "Barroco mineiro",
+      "O Aleijadinho e os profetas de Congonhas",
+      "Muralismo mexicano",
+      "Surrealismo",
+      "Cubismo",
+      "Dadaísmo",
+      "Impressionismo",
+      "Expressionismo alemão no cinema",
+      "Neorrealismo italiano no cinema",
+      "Nouvelle Vague",
+      "Teatro do Oprimido",
+      "Teatro épico de Bertolt Brecht",
+      "Auto da Compadecida",
+      "Concretismo na poesia brasileira",
+      "Neoconcretismo no Brasil",
+      "Os Bichos de Lygia Clark",
+      "Os Parangolés de Hélio Oiticica",
+      "Arte povera",
+      "Arte conceitual",
+      "Arte urbana no Brasil",
+      "Xilogravura no cordel",
+      "Fotografia documental",
+      "Arte indígena contemporânea no Brasil",
+      "Grafismos indígenas e seus contextos",
+      "Máscaras no teatro Nô",
+      "Dança butô",
+      "Dança afro-brasileira",
+      "Frevo pernambucano",
+      "Choro brasileiro",
+      "Bossa nova",
+      "Manguebeat",
+      "Rap brasileiro e periferia",
+      "Movimento Armorial",
+      "Moda e arte na cultura punk",
+      "Pintura de paisagem no romantismo",
+      "A perspectiva no Renascimento",
+      "Retrato e autorretrato na pintura",
+      "Arquitetura modernista de Brasília",
+      "Design gráfico das capas de discos brasileiros",
+      "Histórias em quadrinhos independentes no Brasil",
+      "Pintura de azulejos em Portugal",
+      "Museus comunitários no Brasil",
+      "Circo-teatro brasileiro"
+    ]
+  }
+]</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const groups = JSON.parse(byId('data').textContent);
+const topics = groups.flatMap((group, index) =>
+  group.topics.map(title => ({ title, index }))
+);
+const colors = ['#4848be','#343c7c','#6557a9','#414778','#5146a0','#303665'];
+const durations = { study: 1200, talk: 60 };
+let selected = null;
+let phase = 'study';
+let deadline = 0;
+let remaining = durations.study;
+let interval = 0;
+let rotation = 0;
+let spinning = false;
+let soundEnabled = true;
+let audioContext;
+const used = new Set();
+const notesMemory = new Map();
+
+for (const [index, group] of groups.entries()) {
+  for (const id of ['category','filter']) {
+    byId(id).add(new Option(group.name, String(index)));
+  }
+  const link = document.createElement('a');
+  link.href = '#roleta';
+  link.textContent = group.name;
+  link.addEventListener('click', () => {
+    if (!spinning) byId('category').value = String(index);
+  });
+  byId('subjects').append(link);
+}
+byId('catalog-title').textContent = 'Banco de temas · ' + topics.length;
+const slice = 360 / groups.length;
+byId('wheel').style.background = 'conic-gradient(' + colors.map((color, i) =>
+  color + ' ' + (i * slice) + 'deg ' + ((i + 1) * slice) + 'deg'
+).join(',') + ')';
+for (const [index, group] of groups.entries()) {
+  const label = document.createElement('span');
+  const angle = (index + .5) * slice;
+  label.textContent = group.symbol;
+  const radians = angle * Math.PI / 180;
+  label.style.left = (50 + 34 * Math.sin(radians)) + '%';
+  label.style.top = (50 - 34 * Math.cos(radians)) + '%';
+  label.style.transform = 'translate(-50%, -50%)';
+  byId('wheel').append(label);
+}
+
+function noteKey() {
+  return 'giratema:v1:' + selected.title;
+}
+function loadNote() {
+  const key = noteKey();
+  if (notesMemory.has(key)) return notesMemory.get(key);
+  try { return localStorage.getItem(key) || ''; } catch { return ''; }
+}
+byId('notes').addEventListener('input', event => {
+  if (!selected) return;
+  const key = noteKey();
+  notesMemory.set(key, event.target.value);
+  try { localStorage.setItem(key, event.target.value); } catch {}
+});
+
+function renderClock() {
+  const talking = phase !== 'study';
+  const done = phase === 'done';
+  const minutes = Math.floor(remaining / 60);
+  const seconds = remaining % 60;
+  byId('time').textContent = String(minutes).padStart(2,'0') + ':' + String(seconds).padStart(2,'0');
+  byId('study-step').classList.toggle('active', !talking);
+  byId('talk-step').classList.toggle('active', talking);
+  byId('progress').max = durations[talking ? 'talk' : 'study'];
+  byId('progress').value = byId('progress').max - remaining;
+  byId('start').textContent = deadline ? 'Pausar' : done ? 'Desafio concluído' :
+    remaining < durations[phase] ? 'Continuar' : talking ? 'Iniciar apresentação' : 'Iniciar estudo';
+  byId('start').disabled = !selected || done || spinning;
+  byId('skip').disabled = !selected || talking || spinning;
+  byId('reset').disabled = !selected || spinning;
+  byId('notes-box').hidden = talking && !done;
+}
+function stopClock() {
+  window.clearInterval(interval);
+  deadline = 0;
+}
+function setPhase(next, status) {
+  stopClock();
+  phase = next;
+  remaining = durations[next] ?? 0;
+  byId('status').textContent = status;
+  renderClock();
+}
+function tick() {
+  if (!deadline) return;
+  remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  if (remaining === 0) {
+    if (phase === 'study') {
+      setPhase('talk','Tempo de estudo encerrado. Inicie a apresentação quando estiver pronto.');
+    } else {
+      setPhase('done','Tempo esgotado. Desafio concluído!');
+    }
+    return;
+  }
+  renderClock();
+}
+byId('start').addEventListener('click', () => {
+  if (!selected || phase === 'done' || spinning) return;
+  if (deadline) {
+    tick();
+    if (!deadline) return;
+    stopClock();
+    byId('status').textContent = 'Cronômetro pausado.';
+  } else {
+    deadline = Date.now() + remaining * 1000;
+    interval = window.setInterval(tick, 150);
+    byId('status').textContent = phase === 'study' ? 'Tempo de estudo em andamento.' : 'Valendo! Explique seu tema.';
+  }
+  renderClock();
+});
+document.addEventListener('visibilitychange', tick);
+byId('skip').addEventListener('click', () => setPhase('talk','Estudo concluído. Inicie a apresentação quando estiver pronto.'));
+byId('reset').addEventListener('click', () => setPhase('study','Cronômetro reiniciado. Tudo pronto para estudar.'));
+
+function showTopic(topic) {
+  selected = topic;
+  used.add(topic.title);
+  const label = document.createElement('div');
+  label.className = 'eyebrow';
+  label.textContent = groups[topic.index].name;
+  const title = document.createElement('h3');
+  title.textContent = topic.title;
+  const prompt = document.createElement('p');
+  prompt.textContent = groups[topic.index].prompt;
+  const research = document.createElement('a');
+  research.textContent = 'Pesquisar o tema ↗';
+  research.href = 'https://www.google.com/search?q=' + encodeURIComponent(topic.title);
+  research.target = '_blank';
+  research.rel = 'noopener noreferrer';
+  byId('topic').replaceChildren(label, title, prompt, research);
+  byId('notes').disabled = false;
+  byId('notes').value = loadNote();
+  setPhase('study','Tema escolhido. Comece quando quiser.');
+}
+function playSpinSound(duration) {
+  if (!soundEnabled) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try {
+    audioContext ??= new Audio();
+    void audioContext.resume().catch(() => {});
+    const start = audioContext.currentTime;
+    const ticks = [0,.05,.11,.18,.26,.35,.46,.58,.72,.87,1.03,1.19];
+    for (const delay of duration ? ticks : [0,.08,.18]) {
+      const strike = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const time = start + delay;
+      strike.type = 'triangle';
+      strike.frequency.setValueAtTime(450, time);
+      strike.frequency.exponentialRampToValueAtTime(125, time + .034);
+      gain.gain.setValueAtTime(.12, time);
+      gain.gain.exponentialRampToValueAtTime(.001, time + .04);
+      strike.connect(gain).connect(audioContext.destination);
+      strike.start(time);
+      strike.stop(time + .042);
+    }
+  } catch {
+    // Audio availability does not affect the draw.
+  }
+}
+byId('sound').addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  byId('sound').setAttribute('aria-pressed', String(soundEnabled));
+  byId('sound').textContent = soundEnabled ? 'Som ligado' : 'Som desligado';
+  if (!soundEnabled && audioContext) {
+    void audioContext.close().catch(() => {});
+    audioContext = undefined;
+  }
+});
+
+const reveal = byId('reveal');
+function showReveal(topic) {
+  byId('reveal-title').textContent = topic.title;
+  byId('reveal-category').textContent = groups[topic.index].name;
+  reveal.showModal();
+  byId('reveal-title').focus();
+  window.setTimeout(() => reveal.close(), 3400);
+}
+reveal.addEventListener('cancel', event => event.preventDefault());
+reveal.addEventListener('close', () => {
+  byId('start').focus();
+});
+
+function mayChangeTopic() {
+  return !deadline || window.confirm('Trocar de tema e encerrar o cronômetro atual?');
+}
+byId('spin').addEventListener('click', () => {
+  if (spinning || !mayChangeTopic()) return;
+  const category = byId('category').value;
+  const pool = topics.filter(topic => category === '' || String(topic.index) === category);
+  let eligible = pool.filter(topic => !used.has(topic.title));
+  if (!eligible.length) {
+    for (const topic of pool) used.delete(topic.title);
+    eligible = pool.filter(topic => topic !== selected);
+    if (!eligible.length) eligible = pool;
+  }
+  const topic = eligible[Math.floor(Math.random() * eligible.length)];
+  spinning = true;
+  byId('spin').disabled = true;
+  byId('spin').textContent = 'Girando…';
+  byId('category').disabled = true;
+  if (deadline) {
+    tick();
+    if (deadline) {
+      stopClock();
+      byId('status').textContent = 'Cronômetro pausado para o sorteio.';
+    }
+  }
+  renderClock();
+  const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1320;
+  playSpinSound(duration);
+  const target = 360 - (topic.index + .5) * slice;
+  rotation += 1440 + ((target - rotation % 360 + 360) % 360);
+  byId('wheel').style.transform = 'rotate(' + rotation + 'deg)';
+  window.setTimeout(() => {
+    spinning = false;
+    byId('spin').disabled = false;
+    byId('spin').textContent = 'Girar a roleta';
+    byId('category').disabled = false;
+    showTopic(topic);
+    showReveal(topic);
+  }, duration);
+});
+
+function normalize(value) {
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+}
+function renderList() {
+  const query = normalize(byId('query').value);
+  const category = byId('filter').value;
+  const matches = topics.filter(topic =>
+    (category === '' || String(topic.index) === category) && normalize(topic.title).includes(query)
+  );
+  byId('count').textContent = matches.length ? matches.length + ' de ' + topics.length + ' temas' : 'Nenhum tema encontrado.';
+  const fragment = document.createDocumentFragment();
+  for (const topic of matches) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'button';
+    const label = document.createElement('small');
+    label.textContent = groups[topic.index].name;
+    button.append(topic.title, label);
+    button.addEventListener('click', () => {
+      if (spinning || !mayChangeTopic()) return;
+      showTopic(topic);
+      byId('start').focus();
+    });
+    item.append(button);
+    fragment.append(item);
+  }
+  byId('list').replaceChildren(fragment);
+}
+byId('query').addEventListener('input', renderList);
+byId('filter').addEventListener('change', renderList);
+renderList();
+renderClock();
+</script>
+</body>
+</html>
